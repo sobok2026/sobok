@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { RECIPES } from '../../content/recipes'
 import { STATIONS } from '../../content/stations'
+import type { GameState } from '../../game/state'
 import { canvasFont, paintTexture } from '../../shared/visuals/canvas-text'
 import {
   equipmentBox as box,
@@ -10,7 +11,6 @@ import {
   equipmentPanel as panel,
   equipmentTube as tube,
 } from '../../shared/visuals/equipment-geometry'
-import type { GameState } from '../../simulation/state'
 import { saleTotal } from './orders'
 
 const KEY_COLORS: Partial<Record<number, string>> = { 9: '#ab5a4d', 11: '#436c51' }

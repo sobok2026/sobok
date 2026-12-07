@@ -1,8 +1,10 @@
 import * as THREE from 'three'
 import { STATIONS } from '../../content/stations'
+import { dispensingFill } from '../../game/inventory/batches'
+import { PREPARATIONS, preparationStation, preparationStep } from '../../game/production/preparation/rules'
+import type { GameState } from '../../game/state'
 import { materialColor } from '../../shared/visuals/material-color'
 import { createPumpVisual, operationPump } from '../../shared/visuals/pump-visual'
-import type { GameState } from '../../simulation/state'
 import {
   createProductionEffects,
   createProductionToolVisual,
@@ -15,9 +17,7 @@ import {
   workVesselShape,
 } from '../crafting/drink-visual'
 import { GRINDER_CATCH_SPOT, GRINDER_HOPPER_SPOT } from '../grinder/equipment'
-import { dispensingFill } from '../inventory/batches'
 import { PREP_BLENDER_JAR_SPOT } from './blender'
-import { PREPARATIONS, preparationStation, preparationStep } from './rules'
 
 export function createPreparationVisuals(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
   const vessels = new Map<string, ReturnType<typeof createWorkVesselVisual>>()

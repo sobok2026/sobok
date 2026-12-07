@@ -3,9 +3,9 @@ import { customizationLabels } from '../../content/customizations'
 import { DRINK_SIZES, type DrinkSize } from '../../content/drink-sizes'
 import type { PlannedStep } from '../../content/recipe-plan'
 import { RECIPES, recipeFor } from '../../content/recipes'
-import type { GameState, OrderLine } from '../../simulation/state'
-import { DRIP_BEANS } from '../drip-coffee/rules'
-import { SERVICE_NAMES } from '../inventory/cups'
+import { DRIP_BEANS } from '../../game/equipment/drip-coffee/rules'
+import { SERVICE_NAMES } from '../../game/inventory/cups'
+import type { GameState, OrderLine } from '../../game/state'
 import { itemCustomizations, saleQuantity } from './orders'
 
 // Public cup markings and photographed labels: docs/cafe/order-stickers.md.

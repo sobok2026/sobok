@@ -1,7 +1,9 @@
 import { CUSTOMER_HABITS } from '../../content/customers'
 import { STATIONS, tableIds } from '../../content/stations'
-import { say } from '../../simulation/feedback'
-import type { GameState, Sale } from '../../simulation/state'
+import { feedback } from '../../game/events'
+import { say } from '../../game/feedback'
+import type { GameState, Sale } from '../../game/state'
+import type { GameDraft } from '../../game/work-context'
 import { emptyBenefits } from './checkout-model'
 import { createCustomer, customerToCondiment, customerToPickup, customerToSettlement, customerWait } from './customer'
 
@@ -22,7 +24,7 @@ export function orderUnserved(sale: Sale | null) {
   return sale ? [...sale.lines, ...sale.foodLines].reduce((sum, line) => sum + line.quantity - line.served, 0) : 0
 }
 
-export function acceptOrder(state: GameState) {
+export function acceptOrder(state: GameDraft) {
   if (!state.sale || !state.customer) return
   state.sale.acceptedAt ??= state.time
 
@@ -31,13 +33,13 @@ export function acceptOrder(state: GameState) {
   else finishServing(state)
 }
 
-export function finishServing(state: GameState) {
+export function finishServing(state: GameDraft) {
   const customer = state.customer
   if (!customer || !state.sale || orderUnserved(state.sale)) return
 
   if (state.sale.paidAt === null) {
     customerToSettlement(customer)
-    say(state, '선제공을 마쳤어요. 손님이 POS로 돌아오면 남은 금액을 정산해주세요.')
+    say(state, feedback('service.finish-serving.1'))
     return
   }
 
@@ -51,7 +53,7 @@ export function finishServing(state: GameState) {
     usesSugar: customer.items.length > 0 && Math.random() < CUSTOMER_HABITS.sugar,
   }
   customerToCondiment(customer)
-  say(state, dineIn ? '주문 전달과 정산을 마쳤어요. 손님이 매장을 이용해요.' : '포장 주문을 전달했어요.', 'success')
+  say(state, dineIn ? feedback('service.finish-serving.2') : feedback('service.finish-serving.3'), 'success')
 }
 
 export function nextCustomer(state: GameState) {
@@ -109,14 +111,14 @@ function returnToRegister(state: GameState) {
   state.customer.elapsed = 0
 }
 
-export function holdOrder(state: GameState) {
+export function holdOrder(state: GameDraft) {
   if (state.phase !== 'open' || !state.customer || !state.sale || !canSwitch(state)) {
-    say(state, '결제·제조를 시작하기 전 주문을 보류할 수 있어요.', 'error')
+    say(state, feedback('service.hold-order.1'), 'error')
     return
   }
 
   if (state.waitingOrders.length >= 10 || state.nextOrderNumber > 100000) {
-    say(state, '보류 주문을 먼저 이어서 처리해주세요.', 'error')
+    say(state, feedback('service.hold-order.2'), 'error')
     return
   }
 
@@ -126,15 +128,15 @@ export function holdOrder(state: GameState) {
   state.customer = next
   state.sale = null
   state.orderNumber = state.nextOrderNumber++
-  say(state, '주문을 보류했어요. 다음 손님을 응대하거나 보류 목록에서 주문을 재개하세요.')
+  say(state, feedback('service.hold-order.3'))
 }
 
-export function resumeOrder(state: GameState, customerId: string) {
+export function resumeOrder(state: GameDraft, customerId: string) {
   const index = state.waitingOrders.findIndex((order) => order.customer.id === customerId)
   if (index < 0) return
 
   if (!canSwitch(state)) {
-    say(state, '현재 손님의 결제와 제조·전달을 마친 뒤 보류 주문을 재개해주세요.', 'error')
+    say(state, feedback('service.resume-order.1'), 'error')
     return
   }
 
@@ -144,5 +146,5 @@ export function resumeOrder(state: GameState, customerId: string) {
   state.sale = waiting.sale
   state.orderNumber = waiting.customer.orderNumber
   returnToRegister(state)
-  say(state, `보류한 주문 ${state.orderNumber}번을 이어서 받아주세요.`)
+  say(state, feedback('service.resume-order.2', String(state.orderNumber)))
 }

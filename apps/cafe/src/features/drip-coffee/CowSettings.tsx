@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import type { Action } from '../../simulation/actions'
-import type { GameState } from '../../simulation/state'
+import type { Action } from '../../game/commands'
+import { DRIP_BEANS, type DripTemperature, dripBeanIds } from '../../game/equipment/drip-coffee/rules'
+import type { GameState } from '../../game/state'
 import { PosButton } from '../service/PosControls'
-import { DRIP_BEANS, type DripTemperature, dripBeanIds } from './rules'
 
 export default function CowSettings({ state, act }: { state: GameState; act: (action: Action) => void }) {
   const [temperature, setTemperature] = useState<DripTemperature>('hot')

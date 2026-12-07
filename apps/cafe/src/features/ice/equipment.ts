@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { STATIONS } from '../../content/stations'
+import { ICE } from '../../game/equipment/ice/rules'
+import type { GameState } from '../../game/state'
 import { canvasFont } from '../../shared/visuals/canvas-text'
 import {
   equipmentBox as box,
@@ -10,8 +12,6 @@ import {
   equipmentPanel as panel,
   equipmentTube as tube,
 } from '../../shared/visuals/equipment-geometry'
-import type { GameState } from '../../simulation/state'
-import { ICE } from './rules'
 
 function icePile(parent: THREE.Object3D, width: number, depth: number, round = false) {
   const ice = material({ color: '#d0e7ef', transparent: true, opacity: 0.8, roughness: 0.18, depthWrite: false })

@@ -1,8 +1,8 @@
 import { customizationPrice } from '../../content/customizations'
 import type { DrinkSize } from '../../content/drink-sizes'
 import { RECIPES, recipeFor } from '../../content/recipes'
-import type { OrderLine } from '../../simulation/state'
-import type { FoodLine } from '../food/model'
+import type { FoodLine } from '../../game/food/model'
+import type { OrderLine } from '../../game/state'
 import type { Coupon, DiscountDetail, SaleBenefits } from './checkout-model'
 
 export type PricedSale = { lines: OrderLine[]; foodLines: FoodLine[]; benefits: SaleBenefits }

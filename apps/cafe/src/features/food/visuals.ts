@@ -1,9 +1,9 @@
 import * as THREE from 'three'
 import { STATIONS } from '../../content/stations'
+import { type FoodProduct, foodProducts, SHOWCASE_CAPACITY } from '../../game/food/catalog'
+import type { GameState } from '../../game/state'
 import { canvasFont } from '../../shared/visuals/canvas-text'
 import { workBox, workCylinder, workMaterial } from '../../shared/visuals/work-geometry'
-import type { GameState } from '../../simulation/state'
-import { type FoodProduct, foodProducts, SHOWCASE_CAPACITY } from './catalog'
 
 function foodShape(parent: THREE.Object3D, product: FoodProduct) {
   const root = new THREE.Group()

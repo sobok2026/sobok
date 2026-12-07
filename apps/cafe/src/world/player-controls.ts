@@ -1,12 +1,40 @@
 import * as THREE from 'three'
 import { SHOP_BOUNDS, type StationId, staffStartPosition } from '../content/stations'
-import { craftWorkStation } from '../features/crafting/rules'
-import { carriedBatch } from '../features/inventory/batches'
-import { cupCount } from '../features/inventory/cups'
-import { washDestination } from '../features/washing/rules'
+import { washDestination } from '../game/housekeeping/washing/rules'
+import { carriedBatch } from '../game/inventory/batches'
+import { cupCount } from '../game/inventory/cups'
+import { craftWorkStation } from '../game/production/drink/rules'
 import { EYE_HEIGHT, intersectsObstacle, type Obstacle, PLAYER_RADIUS } from './collision'
 import { floorElevation } from './floors'
 import type { SceneOptions } from './scene'
+
+const NON_TEXT_INPUTS = new Set([
+  'button',
+  'checkbox',
+  'color',
+  'file',
+  'hidden',
+  'image',
+  'radio',
+  'range',
+  'reset',
+  'submit',
+])
+
+function blocksMovementKey(target: EventTarget | null, code: string) {
+  if (!(target instanceof HTMLElement)) return false
+
+  if (target instanceof HTMLInputElement) {
+    if (!NON_TEXT_INPUTS.has(target.type)) return true
+
+    return (
+      (target.type === 'radio' || target.type === 'range') &&
+      ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code)
+    )
+  }
+
+  return !!target.closest('select, textarea, [contenteditable="true"]')
+}
 
 export function createPlayerControls(
   element: HTMLCanvasElement,
@@ -30,31 +58,16 @@ export function createPlayerControls(
     obstacles.some((obstacle) => intersectsObstacle(x, z, elevation, obstacle))
 
   function keydown(event: KeyboardEvent) {
-    if (event.defaultPrevented) {
+    if (event.defaultPrevented || event.isComposing) {
       return
     }
-    if (!options.canMove() || event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) {
+    if (!options.canMove() || blocksMovementKey(event.target, event.code)) {
       return
     }
     if (event.target instanceof HTMLButtonElement && ['Space', 'Enter'].includes(event.code)) {
       return
     }
-    if (
-      [
-        'KeyW',
-        'KeyA',
-        'KeyS',
-        'KeyD',
-        'ArrowUp',
-        'ArrowDown',
-        'ArrowLeft',
-        'ArrowRight',
-        'KeyE',
-        'KeyG',
-        'KeyF',
-        'Space',
-      ].includes(event.code)
-    ) {
+    if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) {
       event.preventDefault()
     }
     if (
@@ -64,30 +77,10 @@ export function createPlayerControls(
       lock()
     }
     keys.add(event.code)
-    if (event.code === 'KeyE' && !event.repeat && hovered) {
-      options.onInteract(hovered)
-    }
-    if (event.code === 'KeyG' && !event.repeat && hovered) {
-      options.onTool(hovered)
-    }
-    if (event.code === 'KeyF' && !event.repeat && hovered) {
-      options.onConfirm(hovered)
-    }
-
-    if (event.code === 'Space' && !event.repeat && hovered) {
-      using = true
-      pressedStation = hovered
-      options.onUseStart(hovered)
-    }
   }
 
   const keyup = (event: KeyboardEvent) => {
     keys.delete(event.code)
-    if (event.code === 'Space') {
-      using = false
-      pressedStation = null
-      options.onUseEnd()
-    }
   }
 
   let locked = false

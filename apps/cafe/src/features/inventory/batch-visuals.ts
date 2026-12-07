@@ -1,13 +1,13 @@
 import * as THREE from 'three'
 import { INGREDIENTS } from '../../content/ingredients'
 import { STATIONS } from '../../content/stations'
+import { carriedBatch, isSealed } from '../../game/inventory/batches'
+import { CUP_SUPPLY, type DisposableCupKind } from '../../game/inventory/cups'
+import type { GameState } from '../../game/state'
 import { createCupBody } from '../../shared/visuals/cup-visual'
 import { materialColor } from '../../shared/visuals/material-color'
 import { createPumpVisual, pumpSpec } from '../../shared/visuals/pump-visual'
 import { createWhippingDispenser } from '../../shared/visuals/whipping-dispenser'
-import type { GameState } from '../../simulation/state'
-import { carriedBatch, isSealed } from './batches'
-import { CUP_SUPPLY, type DisposableCupKind } from './cups'
 
 const BATCH_COLORS: Partial<Record<string, string>> = {
   foam: '#eee0bf',

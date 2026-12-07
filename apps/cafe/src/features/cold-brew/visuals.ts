@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { STATIONS } from '../../content/stations'
-import type { GameState } from '../../simulation/state'
+import { COLD_BREW_BEANS, COLD_BREW_WATER } from '../../game/equipment/cold-brew/rules'
+import type { GameState } from '../../game/state'
 import { COLD_BREW_COLLECTION_SPOT, createColdBrewTank } from './equipment'
-import { COLD_BREW_BEANS, COLD_BREW_WATER } from './rules'
 
 export function createColdBrewVisuals(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
   const material = (color: string) => new THREE.MeshStandardMaterial({ color, roughness: 0.65 })

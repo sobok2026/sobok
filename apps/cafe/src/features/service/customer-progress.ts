@@ -1,11 +1,12 @@
 import { RECIPES } from '../../content/recipes'
 import { type CupSurfaceId, STATIONS } from '../../content/stations'
-import { say } from '../../simulation/feedback'
-import type { GameState } from '../../simulation/state'
-import type { WorkContext } from '../../simulation/work-context'
-import { cupSurface } from '../cleaning/rules'
-import type { ReusableCupCounts } from '../inventory/cups'
-import { SUPPLIES, type SupplyId } from '../inventory/supplies'
+import { feedback } from '../../game/events'
+import { say } from '../../game/feedback'
+import { cupSurface } from '../../game/housekeeping/cleaning/rules'
+import type { ReusableCupCounts } from '../../game/inventory/cups'
+import { SUPPLIES, type SupplyId } from '../../game/inventory/supplies'
+import type { GameState } from '../../game/state'
+import type { WorkContext } from '../../game/work-context'
 import {
   CUSTOMER_SECONDS,
   customerLeave,
@@ -48,17 +49,17 @@ export function advanceCustomer(work: WorkContext, seconds: number) {
       case 'entering':
         customerWait(customer, 'ordering')
         customer.yaw = Math.PI
-        say(s, '손님이 POS에 도착했어요. 주문을 받아주세요.')
+        say(s, feedback('service.entering.1'))
         break
       case 'to-pickup':
         customerWait(customer, 'pickup')
         customer.yaw = Math.PI
-        say(s, '손님이 픽업대에서 기다리고 있어요.')
+        say(s, feedback('service.to-pickup.1'))
         break
       case 'to-payment':
         customerWait(customer, 'payment')
         customer.yaw = Math.PI
-        say(s, '선제공 주문의 손님이 돌아왔어요. POS에서 정산해주세요.')
+        say(s, feedback('service.to-payment.1'))
         break
       case 'to-condiment':
         customerWait(customer, 'condiment')
@@ -80,7 +81,7 @@ export function advanceCustomer(work: WorkContext, seconds: number) {
         break
       case 'leaving':
         nextCustomer(s)
-        say(s, nextCustomerMessage(s))
+        say(s, feedback('service.leaving.1', String(nextCustomerMessage(s))))
         break
     }
 
@@ -115,7 +116,7 @@ export function advanceCustomer(work: WorkContext, seconds: number) {
     }
 
     if (missing.length) {
-      say(s, `컨디먼트 바에 ${missing.join('·')} 보충이 필요해요. 손님은 이용을 계속해요.`)
+      say(s, feedback('service.advance-customer.1', String(missing.join('·'))))
     }
 
     if ([...customer.items, ...customer.foodItems].every((item) => item.service === 'takeout')) {
@@ -134,12 +135,12 @@ export function advanceCustomer(work: WorkContext, seconds: number) {
     if (customer.visit.returnCup) {
       customerToReturn(customer)
     } else {
-      say(s, `손님이 ${STATIONS[customer.visit.table].name}에 컵을 남겼어요.`)
+      say(s, feedback('service.advance-customer.2', String(STATIONS[customer.visit.table].name)))
       customerLeave(customer)
     }
   } else if (customer.stage === 'returning' && customer.elapsed >= CUSTOMER_SECONDS.returning) {
     customerSurface(s, 'condiment', customerCupCounts(s), customer.visit.dirtyReturn)
-    say(s, '손님이 컨디먼트 바의 반납 선반에 컵을 반납했어요.')
+    say(s, feedback('service.advance-customer.3'))
     customerLeave(customer)
   }
 }

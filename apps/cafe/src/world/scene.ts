@@ -15,23 +15,22 @@ import {
 import { TABLES } from '../content/tables'
 import { cleaningSpot, createCleaningVisuals } from '../features/cleaning/visuals'
 import { createColdBrewVisuals } from '../features/cold-brew/visuals'
-import { craftingAt, craftWorkStation } from '../features/crafting/rules'
 import { createCraftVisuals, cupSpot } from '../features/crafting/visuals'
 import { createFoodVisuals } from '../features/food/visuals'
 import { createGrinder, GRINDER_CATCH_SPOT } from '../features/grinder/equipment'
 import { createCarriedIce } from '../features/ice/equipment'
 import { createBatchVisuals } from '../features/inventory/batch-visuals'
-import { carriedBatch } from '../features/inventory/batches'
-import { cleanCupCount, cupCount } from '../features/inventory/cups'
 import { createSupplyVisuals } from '../features/inventory/supplies-visuals'
-import { preparationStation } from '../features/preparation/rules'
 import { createPreparationVisuals, PREP_SPOT } from '../features/preparation/visuals'
 import { createStickerPrinter } from '../features/service/sticker-printer'
 import { createCustomerVisuals } from '../features/service/visuals'
 import { createWaitingVisuals } from '../features/service/waiting-visuals'
 import { createWashingVisuals, WASH_SPOT } from '../features/washing/visuals'
-import { objective } from '../simulation/guidance'
-import type { GameState } from '../simulation/state'
+import { carriedBatch } from '../game/inventory/batches'
+import { cleanCupCount, cupCount } from '../game/inventory/cups'
+import { craftingAt, craftWorkStation } from '../game/production/drink/rules'
+import { preparationStation } from '../game/production/preparation/rules'
+import type { GameState } from '../game/state'
 import { stairGuide } from './floors'
 import { createShopInterior } from './interior'
 import { createPlayerControls } from './player-controls'
@@ -54,6 +53,7 @@ export type SceneOptions = {
   onTool: (id: StationId) => void
   onConfirm: (id: StationId) => void
   activeStation: () => StationId | null
+  guideStation: () => StationId | null
   onMouseMode: (mode: MouseMode) => void
   onUnlock: () => void
   onError: (message: string) => void
@@ -270,7 +270,6 @@ export function createCafeScene(container: HTMLDivElement, options: SceneOptions
   scene.add(guideMarker)
   const guidePoint = new THREE.Vector3()
   const guideView = new THREE.Vector3()
-  let guideState: GameState | null = null
   let guideStation: StationId | null = null
   let guideSide: GuideSide = null
   scene.add(camera)
@@ -401,10 +400,7 @@ export function createCafeScene(container: HTMLDivElement, options: SceneOptions
       options.onTarget(hovered, blocked)
     }
 
-    if (state !== guideState) {
-      guideState = state
-      guideStation = objective(state).station
-    }
+    guideStation = options.guideStation()
 
     const guiding = !!guideStation && state.phase !== 'summary' && options.canMove() && target !== guideStation
 

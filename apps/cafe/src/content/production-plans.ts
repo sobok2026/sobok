@@ -1,4 +1,4 @@
-import { isDripIngredient } from '../features/drip-coffee/rules'
+import { isDripIngredient } from '../game/equipment/drip-coffee/rules'
 import { gameToppingAmount } from './customization-options'
 import { INGREDIENTS } from './ingredients'
 import { type RecipeCatalog, recipeVariant } from './recipe-catalog'

@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { RECIPES, recipeCup } from '../../content/recipes'
+import { cupKinds } from '../../game/inventory/cups'
+import type { GameState } from '../../game/state'
 import { CUP_DIMENSIONS, createCupBody } from '../../shared/visuals/cup-visual'
-import type { GameState } from '../../simulation/state'
-import { cupKinds } from '../inventory/cups'
 import { customerHasCup, customerSeatHeight, customerSeatYaw, customerSitting, customerWalking } from './customer'
 
 export function createCustomerVisuals(scene: THREE.Scene) {

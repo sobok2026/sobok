@@ -1,6 +1,6 @@
 import menuData from '../../data/menu.json'
-import type { CupKind, ServiceMode } from '../features/inventory/cups'
-import { compileWorkflow } from '../features/production/workflow'
+import type { CupKind, ServiceMode } from '../game/inventory/cups'
+import { compileWorkflow } from '../game/production/workflow'
 import { recipeCatalog } from './catalog'
 import { customizeMilkTransfers } from './customization-milk'
 import { type Customizations, customizationPrice, customizePlan } from './customizations'

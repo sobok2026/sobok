@@ -2,6 +2,9 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { INGREDIENTS } from '../../content/ingredients'
 import { STATIONS } from '../../content/stations'
+import { ICE } from '../../game/equipment/ice/rules'
+import { operationFor, vesselPlace } from '../../game/production/drink/rules'
+import type { GameState } from '../../game/state'
 import { canvasFont } from '../../shared/visuals/canvas-text'
 import {
   equipmentBasin as basin,
@@ -13,9 +16,6 @@ import {
 } from '../../shared/visuals/equipment-geometry'
 import { createIceScoop, iceScoopScale, iceScoopSizes } from '../../shared/visuals/ice-scoop'
 import { createPumpVisual, operationPump, pumpSpec } from '../../shared/visuals/pump-visual'
-import type { GameState } from '../../simulation/state'
-import { ICE } from '../ice/rules'
-import { operationFor, vesselPlace } from './rules'
 
 export const WATER_OUTLET: [number, number, number] = [STATIONS.water.x, 1.62, STATIONS.water.z + 0.18]
 

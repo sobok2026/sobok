@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 import { STATIONS } from '../../content/stations'
+import { DRIP, DRIP_BEANS, type DripTemperature, dripRemaining } from '../../game/equipment/drip-coffee/rules'
+import type { GameState } from '../../game/state'
 import { canvasFont, paintTexture } from '../../shared/visuals/canvas-text'
 import {
   equipmentBox as box,
@@ -10,8 +12,6 @@ import {
   equipmentPanel as panel,
   equipmentTube as tube,
 } from '../../shared/visuals/equipment-geometry'
-import type { GameState } from '../../simulation/state'
-import { DRIP, DRIP_BEANS, type DripTemperature, dripRemaining } from './rules'
 
 // Starbucks' BUNN Digital Brewer reference: twin funnels, Soft Heat servers and a side hot-water tap.
 // Dimensions fit the existing bar; the model is not a calibrated drawing of a particular installation.

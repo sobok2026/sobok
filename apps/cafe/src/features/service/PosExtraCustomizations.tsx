@@ -13,7 +13,7 @@ import {
 } from '../../content/customization-options'
 import type { Customizations } from '../../content/customizations'
 import type { PlannedStep } from '../../content/recipe-plan'
-import type { OrderLine } from '../../simulation/state'
+import type { OrderLine } from '../../game/state'
 import { NumericPad, PosButton, PosDialog } from './PosControls'
 
 type Panel = 'roast' | 'chips' | 'milkAmount' | 'milkFoam' | 'milkTemperature' | (typeof toppingIds)[number]

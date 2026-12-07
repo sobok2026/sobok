@@ -1,14 +1,7 @@
 import { DRINK_SIZES } from '../../content/drink-sizes'
-import {
-  type CupBody,
-  type CupKind,
-  cupBody,
-  cupKinds,
-  cupSize,
-  type VesselCupKind,
-} from '../../features/inventory/cups'
+import { type CupBody, type CupKind, cupBody, cupKinds, cupSize, type VesselCupKind } from '../../game/inventory/cups'
 
-/** [radius, height] in scene units, where a Tall cold glass stands 0.3 high. */
+/** [radius, height] in scene units, where a Tall Tritan cup stands 0.3 high. */
 type ProfilePoint = readonly [number, number]
 
 export type CupProfile = {
@@ -23,6 +16,7 @@ export type CupProfile = {
 const STANDARD = {
   paper: { top: 0.112, bottom: 0.078, height: 0.285 },
   plastic: { top: 0.112, bottom: 0.078, height: 0.285 },
+  tritan: { top: 0.108, bottom: 0.092, height: 0.3 },
   ceramic: { top: 0.132, bottom: 0.12, height: 0.215 },
   glass: { top: 0.108, bottom: 0.092, height: 0.3 },
 } as const satisfies Record<CupBody, { top: number; bottom: number; height: number }>

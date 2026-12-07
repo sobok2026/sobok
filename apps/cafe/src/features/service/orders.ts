@@ -1,9 +1,9 @@
 import { customizationLabels } from '../../content/customizations'
 import { recipeCup, recipeFor } from '../../content/recipes'
-import type { OrderItem, OrderLine } from '../../simulation/state'
-import { DRIP_BEANS, type DripBean } from '../drip-coffee/rules'
-import type { FoodOrder } from '../food/model'
-import { emptyCupCounts, isReusableCup, type ReusableCupCounts } from '../inventory/cups'
+import { DRIP_BEANS, type DripBean } from '../../game/equipment/drip-coffee/rules'
+import type { FoodOrder } from '../../game/food/model'
+import { emptyCupCounts, isReusableCup, type ReusableCupCounts } from '../../game/inventory/cups'
+import type { OrderItem, OrderLine } from '../../game/state'
 import { packagingNames } from './checkout-model'
 import { type PricedSale, quoteSale } from './pricing'
 

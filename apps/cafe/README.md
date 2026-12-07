@@ -23,7 +23,7 @@ bun run --filter=@sobok/cafe preview
 
 `build` 결과는 `apps/cafe/dist`에 생긴다. 게임 안에서 H는 도움말, M은 매장 현황, Esc는 설정·저장 관리를 연다.
 
-모바일에서는 왼손 스틱으로 이동하고 빈 화면을 밀어 시점을 돌린다. 스틱을 조금 밀면 천천히 걷고 위로 더 밀면 달린다. 작업대와 도구는 화면 버튼으로 조작하며 도움말·매장 현황·설정은 상단 메뉴에서 연다.
+모바일에서는 왼손 스틱으로 이동하고 빈 화면을 밀어 시점을 돌린다. 스틱을 조금 밀면 천천히 걷고 위로 더 밀면 달린다. 작업대와 도구는 화면 버튼으로 조작하며 도움말·매장 현황·설정은 상단 메뉴에서 연다. 작업대 안에서는 주문 라벨과 제조법·기준 자료를 열 수 있으며, 자료를 읽는 동안 게임 시간이 멈추고 작성 중인 입력은 유지된다.
 
 ## 배포
 
@@ -38,6 +38,8 @@ Worker는 이 repo의 `wrangler.jsonc`, custom domain은 `sobok-ops`의 `account
 - [아키텍처와 저장 정책](../../docs/cafe/architecture.md)
 - [게임 설계](../../docs/cafe/design.md)
 - [화면 정보 설계](../../docs/cafe/hud.md)
+- [HUD·문구 전체 분석과 개선안](../../docs/cafe/hud-audit.md)
+- [HUD 구조와 구현 결과](../../docs/cafe/hud-architecture.md)
 - [모바일 화면과 조작](../../docs/cafe/mobile-controls.md)
 - [POS 결정과 옵션 가격 근거](../../docs/cafe/pos.md)
 - [주문 라벨 참고 자료](../../docs/cafe/order-stickers.md)

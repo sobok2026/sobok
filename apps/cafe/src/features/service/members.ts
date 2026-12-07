@@ -1,4 +1,4 @@
-import type { GameState } from '../../simulation/state'
+import type { GameState } from '../../game/state'
 import type { Coupon, Member } from './checkout-model'
 
 export const memberIds = ['morning', 'forest', 'cloud'] as const
