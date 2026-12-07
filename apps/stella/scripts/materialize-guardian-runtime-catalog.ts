@@ -3,6 +3,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { z } from 'zod'
+import { validateGuardianDailyCopyCoverage } from '../worker/guardian/daily-copy'
 import { type ReleaseManifest, readReleaseManifest } from './guardian-card-art'
 
 const SIGNS = [
@@ -234,12 +235,10 @@ const cardCopySchema = z.strictObject({
   oneLineTemplate: nonEmptyText,
   reflection: nonEmptyText,
 })
-const runtimeCopySchema = z.strictObject({
+const runtimeArtworkSchema = z.strictObject({
   title: nonEmptyText,
   guardians: nonEmptyText,
   artworkAlt: nonEmptyText,
-  oneLineTemplate: nonEmptyText,
-  reflection: nonEmptyText,
 })
 const runtimeFamilySchema = z.strictObject({
   id: contentId,
@@ -256,7 +255,7 @@ const runtimeEditionSchema = z.strictObject({
   rarity: z.enum(RARITIES).nullable(),
   weight: z.number().int().positive(),
   artworkObjectKey: z.string().regex(/^guardian-cards\/ko\/[a-z0-9]+(?:[.-][a-z0-9]+)+\.webp$/),
-  copy: runtimeCopySchema,
+  artwork: runtimeArtworkSchema,
 })
 const generatedCatalogSchema = z.strictObject({
   schema: z.literal('stella-guardian-daily-runtime-catalog/v1'),
@@ -662,12 +661,10 @@ function materializeRuntimeCatalog(input: {
       rarity: edition.rarity,
       weight: edition.slot === 'love' ? (edition.weight ?? 0) : 1,
       artworkObjectKey: asset.objectKey,
-      copy: {
+      artwork: {
         title: edition.title,
         guardians: edition.guardians,
         artworkAlt: edition.artworkAlt,
-        oneLineTemplate: edition.oneLineTemplate,
-        reflection: edition.reflection,
       },
     }
   })
@@ -681,6 +678,9 @@ function materializeRuntimeCatalog(input: {
   if (!parsed.success) {
     throw new Error(formatIssues('Generated guardian runtime catalog is invalid', parsed.error))
   }
+
+  validateGuardianDailyCopyCoverage(parsed.data.editions)
+
   return parsed.data
 }
 

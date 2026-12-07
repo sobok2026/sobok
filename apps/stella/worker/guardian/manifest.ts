@@ -10,15 +10,14 @@ import {
   type GuardianDailyTone,
   type GuardianZodiacSign,
 } from './daily-contract'
+import { validateGuardianDailyCopyCoverage } from './daily-copy'
 import runtimeCatalogSource from './runtime-catalog.generated.json'
 
 const nonEmptyText = z.string().trim().min(1)
-const copySchema = z.strictObject({
+const artworkSchema = z.strictObject({
   title: nonEmptyText,
   guardians: nonEmptyText,
   artworkAlt: nonEmptyText,
-  oneLineTemplate: nonEmptyText,
-  reflection: nonEmptyText,
 })
 const source = z
   .looseObject({
@@ -42,7 +41,7 @@ const source = z
         rarity: z.enum(GUARDIAN_DAILY_RARITIES).nullable(),
         weight: z.number().int().positive(),
         artworkObjectKey: nonEmptyText,
-        copy: copySchema,
+        artwork: artworkSchema,
       }),
     ),
   })
@@ -64,12 +63,10 @@ export type GuardianDailyEdition = {
   rarity: GuardianDailyRarity | null
   weight: number
   artworkObjectKey: string
-  copy: {
+  artwork: {
     title: string
     guardians: string
     artworkAlt: string
-    oneLineTemplate: string
-    reflection: string
   }
 }
 
@@ -131,6 +128,8 @@ export const CURRENT_GUARDIAN_DAILY_CATALOG = {
   families,
   editions,
 }
+
+validateGuardianDailyCopyCoverage(editions)
 
 export function guardianDailyPool(familyId: string): readonly GuardianDailyEdition[] {
   const pool = editionsByFamily.get(familyId)
