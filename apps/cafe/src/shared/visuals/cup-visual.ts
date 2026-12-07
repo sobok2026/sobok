@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { recipeCatalog } from '../../content/catalog'
 import { vesselLineFill } from '../../content/stock-amounts'
-import { type CupKind, cupBody, cupKinds, cupSize, cupStyle, isReusableCup } from '../../features/inventory/cups'
+import { type CupKind, cupBody, cupKinds, cupSize, cupStyle, isReusableCup } from '../../game/inventory/cups'
 import { CUP_PROFILES, cupScale, profileHeight, profileRadius, profileRim } from './cup-profiles'
 
 // Model proportions and fill fractions are game visuals, not real cup-volume conversions.
@@ -26,6 +26,7 @@ export function cupRadius(kind: CupKind, y: number) {
 
 const CUP_SURFACES = {
   plastic: { color: '#d9eee8', roughness: 0.16, opacity: 0.18 },
+  tritan: { color: '#e5eee9', roughness: 0.24, opacity: 0.22 },
   glass: { color: '#d9eee8', roughness: 0.16, opacity: 0.26 },
   ceramic: { color: '#dbe5d6', roughness: 0.24, opacity: 1 },
   paper: { color: '#f9efdc', roughness: 0.7, opacity: 1 },
@@ -39,7 +40,7 @@ export function createCupBody(parent: THREE.Object3D, kind: CupKind, detailed = 
   const base = profile.outline[0][1]
   const body = cupBody(kind)
   const scale = cupScale(kind)
-  const clear = body === 'plastic' || body === 'glass'
+  const clear = body === 'plastic' || body === 'tritan' || body === 'glass'
   const glass = body === 'glass'
   const segments = detailed ? 32 : 20
   const material = new THREE.MeshStandardMaterial({

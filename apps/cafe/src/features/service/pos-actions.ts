@@ -1,14 +1,16 @@
 import { customizationSchema } from '../../content/customizations'
 import { recipeFor } from '../../content/recipes'
+import type { PosAction } from '../../game/commands'
+import { copyStateValue } from '../../game/copy-state-value'
+import { dripMenuTemperature } from '../../game/equipment/drip-coffee/rules'
+import { type Feedback, feedback } from '../../game/events'
+import { say } from '../../game/feedback'
+import { FOODS } from '../../game/food/catalog'
+import { foodOrderSchema } from '../../game/food/model'
+import { foodOrderAvailable } from '../../game/food/rules'
+import type { GameState, OrderItem, Sale } from '../../game/state'
+import type { WorkContext } from '../../game/work-context'
 import { uid } from '../../shared/id'
-import type { PosAction } from '../../simulation/actions'
-import { say } from '../../simulation/feedback'
-import type { GameState, OrderItem, Sale } from '../../simulation/state'
-import type { WorkContext } from '../../simulation/work-context'
-import { dripMenuTemperature } from '../drip-coffee/rules'
-import { FOODS } from '../food/catalog'
-import { foodOrderSchema } from '../food/model'
-import { foodOrderAvailable } from '../food/rules'
 import { benefitsError } from './benefits'
 import { orderOptionsSchema, saleBenefitsSchema } from './checkout-model'
 import { acceptOrder, holdOrder, newSale, resumeOrder } from './order-flow'
@@ -51,8 +53,8 @@ function updateItem(state: GameState, id: string, item: OrderItem, quantity?: nu
     recipe: item.recipe,
     size: item.size,
     service: item.service,
-    customizations: structuredClone(item.customizations),
-    options: structuredClone(item.options),
+    customizations: copyStateValue(item.customizations),
+    options: copyStateValue(item.options),
     dripBean: dripBean || null,
     quantity: quantity ?? line.quantity,
   })
@@ -60,7 +62,7 @@ function updateItem(state: GameState, id: string, item: OrderItem, quantity?: nu
 }
 
 export function handlePosActions({ state }: WorkContext, action: PosAction) {
-  const fail = (text: string) => say(state, text, 'error')
+  const fail = (text: Feedback) => say(state, text, 'error')
 
   if (action.type === 'pos-credit-payment') {
     settleCredit(state, action.transactionId, action.payment)
@@ -81,7 +83,7 @@ export function handlePosActions({ state }: WorkContext, action: PosAction) {
   const sale = state.sale
   if (!customer || (sale && (sale.customerId !== customer.id || sale.paidAt !== null))) return
   if (!['ordering', 'pickup', 'to-pickup', 'payment', 'to-payment'].includes(customer.stage))
-    return fail('손님이 POS에 도착하면 주문을 받아주세요.')
+    return fail(feedback('service.handle-pos-actions.1'))
 
   if (action.type === 'pos-void') {
     reversePendingPayment(state, action.id)
@@ -94,35 +96,35 @@ export function handlePosActions({ state }: WorkContext, action: PosAction) {
   }
 
   if (action.type === 'pos-complete') {
-    if (sale?.acceptedAt === null && !foodOrderAvailable(state)) return fail('주문할 푸드 재고를 먼저 준비해주세요.')
+    if (sale?.acceptedAt === null && !foodOrderAvailable(state)) return fail(feedback('service.handle-pos-actions.2'))
     completeSale(state)
     return
   }
 
   if (action.type === 'pos-accept') {
     if (!sale || sale.acceptedAt !== null) return
-    if (!orderMatchesRequest(state)) return fail('선제공 전에 손님 요청과 주문을 확인해주세요.')
-    if (!foodOrderAvailable(state)) return fail('주문할 푸드 재고를 먼저 준비해주세요.')
+    if (!orderMatchesRequest(state)) return fail(feedback('service.handle-pos-actions.3'))
+    if (!foodOrderAvailable(state)) return fail(feedback('service.handle-pos-actions.2'))
     const error = benefitsError(state, sale, sale.benefits)
-    if (error) return fail(error)
+    if (error) return fail(feedback('service.leaving.1', String(error)))
     acceptOrder(state)
-    say(state, '주문을 선제공으로 접수했어요. 제조·전달 후 POS에서 정산해주세요.')
+    say(state, feedback('service.handle-pos-actions.4'))
     return
   }
 
   if (action.type === 'pos-benefits') {
-    if (!sale || sale.payments.length) return fail('결제를 시작하기 전에 쿠폰과 할인을 선택해주세요.')
+    if (!sale || sale.payments.length) return fail(feedback('service.handle-pos-actions.5'))
     const parsed = saleBenefitsSchema.safeParse(action.benefits)
-    if (!parsed.success) return fail('쿠폰과 할인 정보를 확인해주세요.')
+    if (!parsed.success) return fail(feedback('service.handle-pos-actions.6'))
     const error = benefitsError(state, sale, parsed.data)
-    if (error) return fail(error)
+    if (error) return fail(feedback('service.leaving.1', String(error)))
     sale.benefits = parsed.data
     sale.benefitsCheckedAt = null
     return
   }
 
   if (state.phase !== 'open' || customer.stage !== 'ordering' || sale?.acceptedAt != null || sale?.payments.length)
-    return fail('접수·결제를 시작한 주문의 상품을 변경할 수 없어요.')
+    return fail(feedback('service.handle-pos-actions.7'))
 
   if (action.type === 'pos-clear') {
     state.sale = null
@@ -145,10 +147,9 @@ export function handlePosActions({ state }: WorkContext, action: PosAction) {
     const line = drink ?? food
     if (!line || line.quantity <= 1) return
     line.quantity--
-    if (drink)
-      sale.lines.splice(sale.lines.indexOf(drink) + 1, 0, { ...structuredClone(drink), id: uid(), quantity: 1 })
+    if (drink) sale.lines.splice(sale.lines.indexOf(drink) + 1, 0, { ...copyStateValue(drink), id: uid(), quantity: 1 })
     if (food)
-      sale.foodLines.splice(sale.foodLines.indexOf(food) + 1, 0, { ...structuredClone(food), id: uid(), quantity: 1 })
+      sale.foodLines.splice(sale.foodLines.indexOf(food) + 1, 0, { ...copyStateValue(food), id: uid(), quantity: 1 })
     clearLineBenefits(sale, line.id)
     return
   }
@@ -159,7 +160,7 @@ export function handlePosActions({ state }: WorkContext, action: PosAction) {
     for (const entry of action.items) {
       if (!sale.lines.some((line) => line.id === entry.id)) return
       const error = itemError(entry.item)
-      if (error) return fail(error)
+      if (error) return fail(feedback('service.leaving.1', String(error)))
     }
 
     for (const entry of action.items) updateItem(state, entry.id, entry.item)
@@ -176,11 +177,10 @@ export function handlePosActions({ state }: WorkContext, action: PosAction) {
       parsed.data.options.personalCup ||
       parsed.data.options.cupDeposit
     )
-      return fail('푸드 상품과 가열·포장 선택을 확인해주세요.')
+      return fail(feedback('service.handle-pos-actions.8'))
 
     if (action.type === 'pos-food-add') {
-      if (sale && sale.lines.length + sale.foodLines.length >= 50)
-        return fail('한 주문에 50개 항목까지 담을 수 있어요.')
+      if (sale && sale.lines.length + sale.foodLines.length >= 50) return fail(feedback('service.handle-pos-actions.9'))
       state.sale ??= newSale(customer.id)
       state.sale.foodLines.push({ ...parsed.data, id: uid(), served: 0, unitPrice: product.price })
     } else {
@@ -194,14 +194,14 @@ export function handlePosActions({ state }: WorkContext, action: PosAction) {
   }
 
   const error = itemError(action.item)
-  if (error) return fail(error)
+  if (error) return fail(feedback('service.leaving.1', String(error)))
 
   if (action.type === 'pos-add') {
-    if (sale && sale.lines.length + sale.foodLines.length >= 50) return fail('한 주문에 50개 항목까지 담을 수 있어요.')
+    if (sale && sale.lines.length + sale.foodLines.length >= 50) return fail(feedback('service.handle-pos-actions.9'))
     const temperature = dripMenuTemperature(action.item.recipe)
     state.sale ??= newSale(customer.id)
     state.sale.lines.push({
-      ...structuredClone(action.item),
+      ...copyStateValue(action.item),
       id: uid(),
       quantity: 1,
       served: 0,
@@ -211,6 +211,6 @@ export function handlePosActions({ state }: WorkContext, action: PosAction) {
   }
 
   if (!Number.isInteger(action.quantity) || action.quantity < 1 || action.quantity > 99)
-    return fail('수량은 1~99개로 입력해주세요.')
+    return fail(feedback('service.handle-pos-actions.10'))
   updateItem(state, action.id, action.item, action.quantity)
 }

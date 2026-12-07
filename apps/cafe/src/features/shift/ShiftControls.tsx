@@ -1,8 +1,8 @@
+import type { Action } from '../../game/commands'
+import { closingTasks } from '../../game/shift/rules'
+import type { GameState } from '../../game/state'
 import { money } from '../../shared/format'
-import { Button } from '../../shared/ui/Button'
-import type { Action } from '../../simulation/actions'
-import type { GameState } from '../../simulation/state'
-import { closingTasks } from './rules'
+import { Button } from '../../ui/controls/Button'
 
 export default function ShiftControls({ state, act }: { state: GameState; act: (action: Action) => void }) {
   const closing = closingTasks(state)

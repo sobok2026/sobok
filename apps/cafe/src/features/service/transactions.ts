@@ -1,9 +1,10 @@
 import { DRINK_SIZES } from '../../content/drink-sizes'
 import { RECIPES } from '../../content/recipes'
-import type { GameState, Sale, Transaction } from '../../simulation/state'
-import { dripMenuName } from '../drip-coffee/rules'
-import { FOODS } from '../food/catalog'
-import { SERVICE_NAMES } from '../inventory/cups'
+import { copyStateValue } from '../../game/copy-state-value'
+import { dripMenuName } from '../../game/equipment/drip-coffee/rules'
+import { FOODS } from '../../game/food/catalog'
+import { SERVICE_NAMES } from '../../game/inventory/cups'
+import type { GameState, Sale, Transaction } from '../../game/state'
 import { packagingNames, paymentReceiptAmount } from './checkout-model'
 import { itemCustomizations, itemPrice } from './orders'
 import { quoteSale } from './pricing'
@@ -34,7 +35,7 @@ export function recordTransaction(state: GameState, sale: Sale) {
   const quote = quoteSale(sale)
   const discount = (id: string) => {
     const line = quote.lines.find((line) => line.id === id)!
-    return { discount: line.discount, deposit: line.deposit, discounts: structuredClone(line.discounts) }
+    return { discount: line.discount, deposit: line.deposit, discounts: copyStateValue(line.discounts) }
   }
 
   state.transactions.push({
@@ -62,7 +63,7 @@ export function recordTransaction(state: GameState, sale: Sale) {
         ...discount(line.id),
       })),
     ],
-    payments: structuredClone(sale.payments),
+    payments: copyStateValue(sale.payments),
     settlements: [],
     memberId: sale.benefits.memberId,
     creditName: sale.payments.find((payment) => payment.method === 'credit')?.label ?? null,

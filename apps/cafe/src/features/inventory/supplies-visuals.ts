@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 import { CONDIMENT_BAR, STATIONS } from '../../content/stations'
+import { SUPPLIES, SUPPLY_CAPACITY, supplyIds } from '../../game/inventory/supplies'
+import type { GameState } from '../../game/state'
 import { canvasFont } from '../../shared/visuals/canvas-text'
 import { CONDIMENT_COUNTER_Y } from '../../shared/visuals/condiment-bar'
 import {
@@ -8,8 +10,6 @@ import {
   equipmentMaterial,
   equipmentPanel,
 } from '../../shared/visuals/equipment-geometry'
-import type { GameState } from '../../simulation/state'
-import { SUPPLIES, SUPPLY_CAPACITY, supplyIds } from './supplies'
 
 export function createSupplyVisuals(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
   const display = new THREE.Group()

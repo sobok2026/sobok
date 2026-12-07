@@ -3,9 +3,9 @@ import { useMemo, useState } from 'react'
 import menuLayout from '../../../data/shop/pos-menu.json'
 import type { DrinkSize } from '../../content/drink-sizes'
 import { RECIPES, type RecipeId, recipeIds, recipeSizes } from '../../content/recipes'
-import type { GameState } from '../../simulation/state'
-import { DRIP_BEANS, dripMenuName, dripMenuTemperature } from '../drip-coffee/rules'
-import type { ServiceMode } from '../inventory/cups'
+import { DRIP_BEANS, dripMenuName, dripMenuTemperature } from '../../game/equipment/drip-coffee/rules'
+import type { ServiceMode } from '../../game/inventory/cups'
+import type { GameState } from '../../game/state'
 import { PosButton } from './PosControls'
 
 export const posCategories = {

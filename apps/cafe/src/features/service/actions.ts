@@ -1,44 +1,41 @@
 import { CUSTOMER_HABITS } from '../../content/customers'
 import { type Costs, INGREDIENTS } from '../../content/ingredients'
 import { recipeCup, recipeFor } from '../../content/recipes'
-import type { Action } from '../../simulation/actions'
-import { say } from '../../simulation/feedback'
-import type { WorkContext } from '../../simulation/work-context'
-import { nextStep } from '../crafting/rules'
-import { cupService } from '../inventory/cups'
-import { addAmounts } from '../inventory/inventory'
+import type { Action } from '../../game/commands'
+import { type Feedback, feedback } from '../../game/events'
+import { say } from '../../game/feedback'
+import { cupService } from '../../game/inventory/cups'
+import { addAmounts } from '../../game/inventory/inventory'
+import { nextStep } from '../../game/production/drink/rules'
+import type { WorkContext } from '../../game/work-context'
 import { finishServing } from './order-flow'
 import { currentTicket } from './orders'
 
 export function handleOrderActions(work: WorkContext, action: Extract<Action, { type: 'serve' }>) {
   const s = work.state
-  const fail = (text: string) => say(s, text, 'error')
+  const fail = (text: Feedback) => say(s, text, 'error')
 
   switch (action.type) {
     case 'serve': {
       if (s.customer?.stage !== 'pickup' || s.customer.visit || s.customer.orderNumber !== s.orderNumber) {
-        fail(
-          s.customer?.stage === 'to-pickup'
-            ? '손님이 픽업대로 오고 있어요. 도착하면 전달해주세요.'
-            : '현재 주문의 손님이 픽업대에 도착해야 전달할 수 있어요.',
-        )
+        fail(s.customer?.stage === 'to-pickup' ? feedback('service.serve.1') : feedback('service.serve.2'))
         break
       }
 
       const ticket = currentTicket(s)
 
       if (!ticket || !s.cup || nextStep(s)) {
-        fail('아직 완성된 음료가 없어요.')
+        fail(feedback('service.serve.3'))
         break
       }
 
       if (s.cup.craft.location !== 'pickup' || s.cup.craft.tool || s.preparation?.tool) {
-        fail('픽업대에 컵을 내려놓고 도구를 정리해주세요.')
+        fail(feedback('service.serve.4'))
         break
       }
 
       if (s.cup.craft.fault) {
-        fail('계량이 맞지 않는 음료예요. 컵을 정리하고 다시 만들어주세요.')
+        fail(feedback('service.serve.5'))
         break
       }
 
@@ -47,7 +44,7 @@ export function handleOrderActions(work: WorkContext, action: Extract<Action, { 
         s.cup.orderLineId !== ticket.id ||
         s.cup.craft.kind !== recipeCup(ticket.recipe, ticket.size, ticket.service)
       ) {
-        fail('현재 제조할 주문과 다른 컵이에요. 컵을 정리하고 주문표에 맞게 다시 준비해주세요.')
+        fail(feedback('service.serve.6'))
         break
       }
 
@@ -77,7 +74,7 @@ export function handleOrderActions(work: WorkContext, action: Extract<Action, { 
       s.cup = null
 
       if (currentTicket(s)) {
-        say(s, '음료를 전달했어요. 다음 잔을 제조해주세요.', 'success')
+        say(s, feedback('service.serve.7'), 'success')
         break
       }
 

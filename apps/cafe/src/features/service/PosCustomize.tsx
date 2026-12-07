@@ -11,7 +11,7 @@ import {
 } from '../../content/customizations'
 import type { PlannedStep } from '../../content/recipe-plan'
 import { recipeFor } from '../../content/recipes'
-import type { OrderLine } from '../../simulation/state'
+import type { OrderLine } from '../../game/state'
 import { NumericPad, PosButton, PosDialog } from './PosControls'
 import { PosExtraCustomizations } from './PosExtraCustomizations'
 

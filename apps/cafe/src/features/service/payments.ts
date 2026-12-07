@@ -1,7 +1,9 @@
+import { feedback } from '../../game/events'
+import { say } from '../../game/feedback'
+import { foodOrderAvailable } from '../../game/food/rules'
+import type { GameState, Sale, Transaction } from '../../game/state'
+import type { GameDraft } from '../../game/work-context'
 import { money } from '../../shared/format'
-import { say } from '../../simulation/feedback'
-import type { GameState, Sale, Transaction } from '../../simulation/state'
-import { foodOrderAvailable } from '../food/rules'
 import { benefitsError } from './benefits'
 import { type Payment, type PaymentInput, paymentAllowsChange, paymentMethods, paymentSchema } from './checkout-model'
 import { cardOwner } from './members'
@@ -75,13 +77,13 @@ export function reversePendingPayment(state: GameState, id: string) {
   if (!sale.payments.length) sale.benefitsCheckedAt = null
 }
 
-export function completeSale(state: GameState) {
+export function completeSale(state: GameDraft) {
   const sale = state.sale
   if (!sale || sale.paidAt !== null || salePaid(sale) !== saleTotal(sale) || !orderMatchesRequest(state)) return
   const error = benefitsError(state, sale, sale.benefits)
-  if (error) return say(state, error, 'error')
+  if (error) return say(state, feedback('service.leaving.1', String(error)), 'error')
   if (sale.acceptedAt === null && !foodOrderAvailable(state))
-    return say(state, '푸드 재고를 먼저 준비해주세요.', 'error')
+    return say(state, feedback('service.complete-sale.1'), 'error')
   sale.benefitsCheckedAt ??= state.time
   sale.acceptedAt ??= state.time
   sale.paidAt = state.time
@@ -104,7 +106,7 @@ export function completeSale(state: GameState) {
 
   consumeBenefits(state, sale)
   acceptOrder(state)
-  say(state, '결제와 주문 접수가 완료됐어요.', 'success')
+  say(state, feedback('service.complete-sale.2'), 'success')
 }
 
 function consumeBenefits(state: GameState, sale: Sale) {
@@ -129,22 +131,21 @@ function consumeBenefits(state: GameState, sale: Sale) {
     member.stars++
 }
 
-export function paySale(state: GameState, input: PaymentInput) {
+export function paySale(state: GameDraft, input: PaymentInput) {
   const sale = state.sale
   if (!sale || sale.paidAt !== null || sale.payments.some((payment) => payment.id === input.id)) return
-  if (sale.payments.length >= 20) return say(state, '결제수단은 한 주문에 최대 20개까지 사용할 수 있어요.', 'error')
-  if (!orderMatchesRequest(state)) return say(state, '손님 요청과 주문의 상품·규격·수량을 확인해주세요.', 'error')
-  if (sale.acceptedAt === null && !foodOrderAvailable(state))
-    return say(state, '주문할 푸드 재고가 부족해요. 냉장고에서 입고해주세요.', 'error')
+  if (sale.payments.length >= 20) return say(state, feedback('service.pay-sale.1'), 'error')
+  if (!orderMatchesRequest(state)) return say(state, feedback('service.pay-sale.2'), 'error')
+  if (sale.acceptedAt === null && !foodOrderAvailable(state)) return say(state, feedback('service.pay-sale.3'), 'error')
   if (sale.benefits.freeExtra && input.method !== 'starbucks-card')
-    return say(state, '다른 결제수단을 함께 쓰려면 결제 전 Free Extra를 미사용으로 선택해주세요.', 'error')
+    return say(state, feedback('service.pay-sale.4'), 'error')
   const benefitError = benefitsError(state, sale, sale.benefits)
-  if (benefitError) return say(state, benefitError, 'error')
+  if (benefitError) return say(state, feedback('service.leaving.1', String(benefitError)), 'error')
   if (input.method === 'starbucks-card' && cardOwner(state, input.cardId ?? '')?.member.id !== state.customer?.memberId)
-    return say(state, '현재 손님이 제시한 카드를 사용해주세요.', 'error')
+    return say(state, feedback('service.pay-sale.5'), 'error')
   const remaining = saleTotal(sale) - salePaid(sale)
   const error = paymentError(state, input, remaining)
-  if (error) return say(state, error, 'error')
+  if (error) return say(state, feedback('service.leaving.1', String(error)), 'error')
   const payment: Payment = { ...input, amount: Math.min(remaining, input.tendered) }
   if (input.method === 'starbucks-card' && input.cardId && sale.benefits.memberId === null)
     sale.benefits.memberId = cardOwner(state, input.cardId)?.member.id ?? null
@@ -154,14 +155,14 @@ export function paySale(state: GameState, input: PaymentInput) {
   completeSale(state)
 }
 
-export function settleCredit(state: GameState, transactionId: string, input: PaymentInput) {
+export function settleCredit(state: GameDraft, transactionId: string, input: PaymentInput) {
   const transaction = state.transactions.find((transaction) => transaction.id === transactionId)
   if (!transaction || transaction.settlements.some((payment) => payment.id === input.id)) return
-  if (transaction.settlements.length >= 100) return say(state, '이 거래의 정산 내역 한도에 도달했어요.', 'error')
-  if (input.method === 'credit') return say(state, '외상을 다른 외상으로 정산할 수 없어요.', 'error')
+  if (transaction.settlements.length >= 100) return say(state, feedback('service.settle-credit.1'), 'error')
+  if (input.method === 'credit') return say(state, feedback('service.settle-credit.2'), 'error')
   const remaining = outstandingCredit(transaction)
   const error = paymentError(state, input, remaining)
-  if (error) return say(state, error, 'error')
+  if (error) return say(state, feedback('service.leaving.1', String(error)), 'error')
   const payment: Payment = { ...input, amount: Math.min(remaining, input.tendered) }
   debitCard(state, payment)
   transaction.settlements.push({ ...payment, at: state.time })
@@ -169,7 +170,7 @@ export function settleCredit(state: GameState, transactionId: string, input: Pay
   state.totals.creditCollected += payment.amount
   say(
     state,
-    `외상 ${money(payment.amount)}을 정산했어요. 남은 금액 ${money(outstandingCredit(transaction))}`,
+    feedback('service.settle-credit.3', String(money(payment.amount)), String(money(outstandingCredit(transaction)))),
     'success',
   )
 }

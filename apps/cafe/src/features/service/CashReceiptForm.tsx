@@ -1,9 +1,9 @@
 import clsx from 'clsx'
 import { useState } from 'react'
+import type { Action } from '../../game/commands'
+import type { Transaction } from '../../game/state'
 import { money } from '../../shared/format'
 import { uid } from '../../shared/id'
-import type { Action } from '../../simulation/actions'
-import type { Transaction } from '../../simulation/state'
 import { NumericPad, PosButton } from './PosControls'
 import { transactionCash } from './transactions'
 

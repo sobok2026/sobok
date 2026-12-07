@@ -1,7 +1,7 @@
 import { useState } from 'react'
+import type { GameState } from '../../game/state'
 import { money } from '../../shared/format'
 import { uid } from '../../shared/id'
-import type { GameState } from '../../simulation/state'
 import { type PaymentInput, type PaymentMethod, paymentAllowsChange, paymentNames } from './checkout-model'
 import { cardOwner, findPresentedMember, maskedCard } from './members'
 import { NumericPad, PosButton } from './PosControls'

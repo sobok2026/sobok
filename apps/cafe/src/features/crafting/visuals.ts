@@ -3,12 +3,13 @@ import { recipeCatalog } from '../../content/catalog'
 import { RECIPES } from '../../content/recipes'
 import { isEspressoStation, isSteamStation, STATIONS, type StationId } from '../../content/stations'
 import { vesselProfile } from '../../content/stock-amounts'
+import { dispensingFill } from '../../game/inventory/batches'
+import { cupRecipe, operationFor, stepVessels, vesselPlace } from '../../game/production/drink/rules'
+import type { GameState } from '../../game/state'
 import { CUP_DIMENSIONS, cupFillY } from '../../shared/visuals/cup-visual'
 import { createPumpVisual, operationPump } from '../../shared/visuals/pump-visual'
-import type { GameState } from '../../simulation/state'
 import { COLD_BREW_OUTLET } from '../cold-brew/equipment'
 import { URN_HOT_OUTLET } from '../drip-coffee/equipment'
-import { dispensingFill } from '../inventory/batches'
 import { BLENDER_JAR_SPOT } from '../preparation/blender'
 import { orderSticker } from '../service/order-sticker'
 import {
@@ -25,7 +26,6 @@ import {
   workVesselShape,
 } from './drink-visual'
 import { espressoOutlet, steamPitcherSpot } from './espresso-machine'
-import { cupRecipe, operationFor, stepVessels, vesselPlace } from './rules'
 import { WATER_OUTLET } from './station-equipment'
 
 function vesselSpot(station: StationId, shape: WorkVesselShape, index: number): THREE.Vector3 {

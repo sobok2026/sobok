@@ -1,5 +1,9 @@
 import * as THREE from 'three'
 import { STATIONS } from '../../content/stations'
+import { dripTemperatures } from '../../game/equipment/drip-coffee/rules'
+import type { GrindSetting } from '../../game/equipment/grinder/rules'
+import { preparationStation } from '../../game/production/preparation/rules'
+import type { GameState } from '../../game/state'
 import { canvasFont } from '../../shared/visuals/canvas-text'
 import {
   equipmentBox as box,
@@ -8,10 +12,6 @@ import {
   equipmentMesh as mesh,
   equipmentPanel as panel,
 } from '../../shared/visuals/equipment-geometry'
-import type { GameState } from '../../simulation/state'
-import { dripTemperatures } from '../drip-coffee/rules'
-import { preparationStation } from '../preparation/rules'
-import type { GrindSetting } from './rules'
 
 export const GRINDER_CATCH_SPOT: [number, number, number] = [STATIONS.grinder.x, 1.14, STATIONS.grinder.z + 0.21]
 export const GRINDER_HOPPER_SPOT: [number, number, number] = [STATIONS.grinder.x, 2.04, STATIONS.grinder.z]

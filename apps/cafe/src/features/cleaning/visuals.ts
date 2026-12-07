@@ -1,12 +1,12 @@
 import * as THREE from 'three'
 import { type CupSurfaceId, cupSurfaceIds, isTable, STATIONS, stationElevation } from '../../content/stations'
 import { TABLES } from '../../content/tables'
+import type { CleaningStation } from '../../game/housekeeping/cleaning/rules'
+import { CLEANING_SECONDS, cupSurface } from '../../game/housekeeping/cleaning/rules'
+import { cupCount, type ReusableCupCounts, reusableCupKinds } from '../../game/inventory/cups'
+import type { GameState } from '../../game/state'
 import { CONDIMENT_COUNTER_Y, CONDIMENT_RETURN_Y } from '../../shared/visuals/condiment-bar'
 import { createCupBody } from '../../shared/visuals/cup-visual'
-import type { GameState } from '../../simulation/state'
-import { cupCount, type ReusableCupCounts, reusableCupKinds } from '../inventory/cups'
-import type { CleaningStation } from './rules'
-import { CLEANING_SECONDS, cupSurface } from './rules'
 
 export function createCleaningVisuals(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
   const paper = new THREE.MeshStandardMaterial({ color: '#e6d6b6', roughness: 0.9 })

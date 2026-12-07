@@ -68,6 +68,39 @@
   },
   "overrides": [
     {
+      "includes": ["apps/cafe/src/ui/**", "apps/cafe/src/experience/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/game/**",
+                      "!**/game/player-api",
+                      "!**/game/player-api.ts",
+                      "!**/game/reference-api",
+                      "!**/game/reference-api.ts",
+                      "**/content/catalog*",
+                      "**/content/recipes*",
+                      "**/content/recipe-*",
+                      "**/content/production-plans*",
+                      "**/content/ingredients*",
+                      "**/content/lifetime*",
+                      "**/data/recipes/**"
+                    ],
+                    "message": "HUD consumes PlayerView; full recipe and judgement data belong behind the game/reference API."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       // AGENTS.md Code Style: nested ternaries become a function with early returns or a lookup object.
       // Enforced where the codebase already complies; other apps follow the rule as files are touched.
       "includes": ["apps/cafe/**"],

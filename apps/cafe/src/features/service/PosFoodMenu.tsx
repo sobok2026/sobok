@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import type { GameState } from '../../simulation/state'
-import { foodProducts } from '../food/catalog'
-import type { FoodOrder } from '../food/model'
-import { foodQuantity } from '../food/rules'
+import { foodProducts } from '../../game/food/catalog'
+import type { FoodOrder } from '../../game/food/model'
+import { foodQuantity } from '../../game/food/rules'
+import type { GameState } from '../../game/state'
 import { defaultOrderOptions } from './checkout-model'
 import { PosButton } from './PosControls'
 

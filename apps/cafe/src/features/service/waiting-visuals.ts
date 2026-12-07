@@ -1,6 +1,6 @@
 import * as THREE from 'three'
+import type { GameState } from '../../game/state'
 import { workCylinder, workMaterial } from '../../shared/visuals/work-geometry'
-import type { GameState } from '../../simulation/state'
 
 export function createWaitingVisuals(scene: THREE.Scene) {
   const people = Array.from({ length: 10 }, (_, index) => {

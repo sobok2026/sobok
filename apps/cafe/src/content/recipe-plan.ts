@@ -119,6 +119,7 @@ export function conditionLabel(when: NonNullable<RecipeStep['when']>): string {
       if (condition.kind === 'customization') {
         return `${condition.option}: ${condition.choice}`
       }
+      if (condition.property === 'leftover-half-decaf-shots') return `남은 1/2 디카페인 샷이 ${condition.value}개일 때`
       return `${condition.property}: ${condition.value}`
     })
     .join(' · ')

@@ -1,6 +1,7 @@
-import type { ReceiptAction } from '../../simulation/actions'
-import { say } from '../../simulation/feedback'
-import type { WorkContext } from '../../simulation/work-context'
+import type { ReceiptAction } from '../../game/commands'
+import { feedback } from '../../game/events'
+import { say } from '../../game/feedback'
+import type { WorkContext } from '../../game/work-context'
 import { transactionCash } from './transactions'
 
 export function handleReceiptActions({ state }: WorkContext, action: ReceiptAction) {
@@ -15,7 +16,7 @@ export function handleReceiptActions({ state }: WorkContext, action: ReceiptActi
   }
 
   if (!transactionCash(transaction)) {
-    say(state, '현금 결제가 있는 거래에서 발행해주세요.', 'error')
+    say(state, feedback('service.handle-receipt-actions.1'), 'error')
     return
   }
 
@@ -24,7 +25,7 @@ export function handleReceiptActions({ state }: WorkContext, action: ReceiptActi
   const validLastFour = action.kind === 'unissued' ? action.lastFour === null : /^\d{4}$/.test(action.lastFour ?? '')
 
   if (!validLastFour || !action.id || action.id.length > 100) {
-    say(state, '현금영수증 발행 정보를 확인해주세요.', 'error')
+    say(state, feedback('service.handle-receipt-actions.2'), 'error')
     return
   }
 

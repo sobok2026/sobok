@@ -2,6 +2,10 @@ import * as THREE from 'three'
 import { recipeCatalog } from '../../content/catalog'
 import { recipeFor } from '../../content/recipes'
 import { STATIONS } from '../../content/stations'
+import { cupService } from '../../game/inventory/cups'
+import { operationFor } from '../../game/production/drink/rules'
+import { PREPARATIONS, preparationStep } from '../../game/production/preparation/rules'
+import type { GameState, Job } from '../../game/state'
 import { canvasFont } from '../../shared/visuals/canvas-text'
 import {
   equipmentBox as box,
@@ -11,10 +15,6 @@ import {
   equipmentPanel as panel,
   equipmentTube as tube,
 } from '../../shared/visuals/equipment-geometry'
-import type { GameState, Job } from '../../simulation/state'
-import { operationFor } from '../crafting/rules'
-import { cupService } from '../inventory/cups'
-import { PREPARATIONS, preparationStep } from './rules'
 
 const blenderSpot = (station: 'blender' | 'prep'): [number, number, number] => [
   STATIONS[station].x - 0.2,

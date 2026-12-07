@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { STATIONS } from '../../content/stations'
+import type { GameState } from '../../game/state'
 import { equipmentBox as box, equipmentMaterial as material } from '../../shared/visuals/equipment-geometry'
-import type { GameState } from '../../simulation/state'
 import { waitingOrderStickers } from './order-sticker'
 import { createOrderStickerTexture } from './order-sticker-texture'
 

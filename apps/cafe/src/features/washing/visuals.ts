@@ -1,10 +1,10 @@
 import * as THREE from 'three'
 import { STATIONS } from '../../content/stations'
+import { WASH_STEPS, type WashItem, washItems, washStock } from '../../game/housekeeping/washing/rules'
+import { reusableCupKinds } from '../../game/inventory/cups'
+import type { GameState } from '../../game/state'
 import { CUP_DIMENSIONS, createCupBody } from '../../shared/visuals/cup-visual'
-import type { GameState } from '../../simulation/state'
-import { reusableCupKinds } from '../inventory/cups'
 import { DIRTY_SPOT, DRYING_LEVEL, WASH_OUTLET, WASHED_SPOT, WASHING_SPOT } from './equipment'
-import { WASH_STEPS, type WashItem, washItems, washStock } from './rules'
 
 export function createWashingVisuals(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
   const steel = new THREE.MeshStandardMaterial({

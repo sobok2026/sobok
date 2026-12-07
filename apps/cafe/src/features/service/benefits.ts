@@ -1,4 +1,4 @@
-import type { GameState, Sale } from '../../simulation/state'
+import type { GameState, Sale } from '../../game/state'
 import type { Coupon, SaleBenefits } from './checkout-model'
 import { findPresentedMember, telecomAvailable } from './members'
 import { couponAmount, freeExtraAmount, quoteSale, telecomAmount } from './pricing'

@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 import { STATIONS } from '../../content/stations'
+import { dishwasherJob, rackSlots, washItems } from '../../game/housekeeping/washing/rules'
+import type { GameState } from '../../game/state'
 import {
   equipmentBox as box,
   equipmentMaterial as material,
@@ -7,9 +9,7 @@ import {
   equipmentPanel as panel,
   equipmentTube as tube,
 } from '../../shared/visuals/equipment-geometry'
-import type { GameState } from '../../simulation/state'
 import { createDishRack } from './equipment'
-import { dishwasherJob, rackSlots, washItems } from './rules'
 
 export function createDishwasher(scene: THREE.Scene) {
   const root = new THREE.Group()
